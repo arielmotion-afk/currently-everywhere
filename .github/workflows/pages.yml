@@ -9,7 +9,9 @@ on:
 
 concurrency:
   group: pages
-  cancel-in-progress: true
+  # Let an in-flight deploy finish; back-to-back pushes queue behind it.
+  # Cancelling mid-deploy has stranded Pages in a broken state before.
+  cancel-in-progress: false
 
 permissions:
   contents: read
@@ -19,6 +21,7 @@ permissions:
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -30,3 +33,4 @@ jobs:
           path: .
       - id: deployment
         uses: actions/deploy-pages@v4
+        timeout-minutes: 5
