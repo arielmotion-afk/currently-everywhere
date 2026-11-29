@@ -2028,6 +2028,15 @@
     font-size: 11px; font-weight: 600;
     font-variant-numeric: tabular-nums;
   }
+  .fl-arch-verb {
+    margin-left: 4px;
+    font-size: 11.5px; font-weight: 500;
+    color: var(--muted);
+    opacity: 0.75;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+  .fl-arch-toggle:hover .fl-arch-verb { opacity: 1; color: var(--text); }
   .fl-arch-list {
     margin-top: 10px;
     display: flex; flex-direction: column; gap: 6px;
@@ -4124,9 +4133,14 @@ function flUnarchiveClient(cid) {
 
 // Collapsible footer that lists archived clients. Keeps the main view
 // clean while preserving one-click Unarchive.
-let _flArchivedOpen = false;
+// Collapsed by default; remembers the user's choice across reloads.
+let _flArchivedOpen = (() => {
+  try { return localStorage.getItem('fl_archived_open') === '1'; }
+  catch(e) { return false; }
+})();
 function flToggleArchivedList() {
   _flArchivedOpen = !_flArchivedOpen;
+  try { localStorage.setItem('fl_archived_open', _flArchivedOpen ? '1' : '0'); } catch(e) {}
   flRenderArchivedList();
 }
 function flRenderArchivedList() {
@@ -4148,12 +4162,14 @@ function flRenderArchivedList() {
         <button class="fl-arch-unarchive" onclick="flUnarchiveClient(${c.id})" title="Restore to the main view">↩ Unarchive</button>
       </div>`;
   }).join('');
+  const verb = _flArchivedOpen ? 'Hide' : 'Show';
   root.innerHTML = `
     <div class="fl-arch-wrap">
-      <button class="fl-arch-toggle${_flArchivedOpen ? ' open' : ''}" onclick="flToggleArchivedList()">
+      <button class="fl-arch-toggle${_flArchivedOpen ? ' open' : ''}" onclick="flToggleArchivedList()" aria-expanded="${_flArchivedOpen}">
         <span class="fl-arch-chev">▸</span>
         <span>Archived</span>
         <span class="fl-arch-count">${archived.length}</span>
+        <span class="fl-arch-verb">${verb}</span>
       </button>
       <div class="fl-arch-list"${_flArchivedOpen ? '' : ' hidden'}>
         ${rows}
